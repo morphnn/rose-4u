@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>люблю тебя</title>
+<title>люблю тебя, Алиса</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 42%,#19070d 0%,#070508 65%,#030305 100%);color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 14px 20px}
-h1{z-index:2;font-size:21px;font-weight:400;color:#ff85a9;letter-spacing:.5px;text-shadow:0 0 15px rgba(255,45,117,.5)}
+body{background:radial-gradient(circle at 50% 42%,#1a0818 0%,#06040a 65%,#020204 100%);color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 14px 20px}
+h1{z-index:2;font-size:21px;font-weight:400;color:#ff94b8;letter-spacing:.6px;text-shadow:0 0 18px rgba(255,60,140,.65)}
 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .term{z-index:2;width:100%;max-width:390px;background:rgba(14,14,18,.88);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.75);backdrop-filter:blur(8px)}
 .bar{display:flex;align-items:center;padding:8px 12px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;color:#8b8d98;font-family:monospace}
@@ -18,29 +18,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 </style>
 </head>
 <body>
-<h1>люблю тебя</h1>
+<h1>люблю тебя, Алиса</h1>
 <canvas id="c"></canvas>
 <div class="term">
-  <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>heart.py — love()</span></div>
+  <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>galaxy_heart.py — orbit()</span></div>
   <div class="tbody"><div id="cs"></div></div>
 </div>
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
 const code=[
-'<span class="kw">def</span> <span class="fn">draw_sides</span>(u, progress):',
-'    left = heart_curve(u) <span class="kw">if</span> u <= progress',
-'    right = heart_curve(-u) <span class="kw">if</span> u <= progress',
-'    <span class="kw">return</span> merge(left, right)',
-'<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
-'    beat = math.sin(t * <span class="num">4.5</span>) ** <span class="num">2</span>',
-'    ch = WORD[(i + shell) % len(WORD)]',
-'    screen.put(x, y, ch, crimson(shell))',
-'<span class="kw">def</span> <span class="fn">dissolve</span>(screen, t):',
-'    <span class="kw">for</span> p <span class="kw">in</span> screen.particles():',
-'        p.x += p.vx * dt; p.fade(<span class="num">1.5</span>)',
-'<span class="kw">def</span> <span class="fn">love</span>():',
-'    screen = Screen(title=<span class="str">"люблю тебя"</span>)',
-'    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">15</span>)'
+'<span class="kw">def</span> <span class="fn">vortex_gather</span>(stars, t):',
+'    spiral = ease((t - <span class="num">0.2</span>) / <span class="num">3.5</span>)',
+'    angle = star.theta + (<span class="num">1</span> - spiral) * <span class="num">6.28</span>',
+'    <span class="kw">return</span> mix(galaxy_pos(angle), heart_pos, spiral)',
+'<span class="kw">def</span> <span class="fn">render_orbit</span>(screen, t):',
+'    rings = [orbit_ring(r, tilt=<span class="num">0.42</span>) <span class="kw">for</span> r <span class="kw">in</span> (<span class="num">18</span>, <span class="num">22</span>)]',
+'    screen.glow(color=<span class="str">"#ff3c8c"</span>, intensity=<span class="num">0.8</span>)',
+'<span class="kw">def</span> <span class="fn">main</span>():',
+'    screen = Screen(title=<span class="str">"люблю тебя, Алиса"</span>)',
+'    <span class="kw">while</span> screen.open: render_orbit(screen, screen.time)'
 ];
 const cs=document.getElementById('cs');
 cs.innerHTML=[...code,'',...code].map((l,i)=>`<div><span class="ln">${(i%code.length)+1}</span>${l}</div>`).join('');
@@ -48,43 +44,54 @@ const c=document.getElementById('c'),ctx=c.getContext('2d');
 let w,h,dpr;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
-const WORD="люблютебя♥*+•·",pts=[];
-for(let s=1;s<=12;s++){
-  const sh=s/12,halfSteps=Math.floor(12+sh*34);
-  for(let side of [-1,1]){
-    for(let i=0;i<=halfSteps;i++){
-      const prog=i/halfSteps,u=side*prog*Math.PI;
-      const hx=16*Math.pow(Math.sin(u),3);
-      const hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
-      const z=(1-sh*sh)*4.5;
-      pts.push({x:hx*sh,y:-(hy+2.5)*sh,z,sh,prog,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.6)*2.2,ph:Math.random()*6.28,ci:(s*3+i+(side>0?5:0))%WORD.length});
-    }
+const WORD="алиса♥люблютебя✦*+",pts=[];
+for(let s=1;s<=11;s++){
+  const sh=s/11,steps=Math.floor(18+sh*58);
+  for(let i=0;i<steps;i++){
+    const u=(i/steps)*Math.PI*2;
+    const hx=16*Math.pow(Math.sin(u),3);
+    const hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
+    const sa=Math.random()*6.28,sr=18+Math.random()*28;
+    pts.push({tx:hx*sh,ty:-(hy+2.5)*sh,tz:(1-sh*sh)*4,sx:Math.cos(sa)*sr,sy:Math.sin(sa)*sr,sh,sa,ci:(s*3+i)%WORD.length});
   }
 }
-const dust=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,s:Math.random()*.4+.15,a:Math.random()*.35+.1}));
+const rings=[];
+for(let r=0;r<2;r++){
+  for(let i=0;i<75;i++){
+    rings.push({a:(i/75)*6.28,rad:19.5+r*2.8,tilt:r===0?.45:-.45,spd:r===0?.9:-.7,ch:WORD[i%WORD.length]});
+  }
+}
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
 let st=performance.now();
 function frame(now){
-  const el=(now-st)/1000,t=el%15;
-  cs.style.transform=`translateY(-${((t/15)*code.length*15)%(code.length*15)}px)`;
+  const el=(now-st)/1000,t=el%16;
+  cs.style.transform=`translateY(-${((t/16)*code.length*15)%(code.length*15)}px)`;
   ctx.clearRect(0,0,w,h);
-  dust.forEach(d=>{ctx.beginPath();ctx.arc(((d.x+el*d.s*.03)%1)*w,((d.y+Math.sin(el+d.x*10)*.02)%1)*(h*.78),d.r,0,6.28);ctx.fillStyle=`rgba(255,90,130,${d.a})`;ctx.fill();});
-  const drawProg=ease((t-.2)/3.2),ds=t>10.6?Math.min(1,(t-10.6)/4):0,beat=1+(drawProg>.95?Math.pow(Math.sin(t*3.8),4)*.11:0),yaw=Math.sin(t*1.1)*.22*drawProg,sc=(Math.min(w,h*.62)/38)*beat,cx=w/2,cy=h*.41;
-  const g=ctx.createRadialGradient(cx,cy,5,cx,cy,150*(Math.min(w,h*.68)/315)*Math.max(.15,drawProg));
-  g.addColorStop(0,`rgba(255,30,85,${.34*(1-ds)})`);g.addColorStop(.6,`rgba(180,15,55,${.14*(1-ds)})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  const gather=ease(t/3.6),ds=t>12?Math.min(1,(t-12)/3.8):0,swirl=(1-gather)*5.5+ds*4.5;
+  const beat=1+(gather>.9?Math.pow(Math.sin(t*3.6),4)*.09:0),sc=(Math.min(w,h*.6)/38)*beat,cx=w/2,cy=h*.41;
+  const g=ctx.createRadialGradient(cx,cy,5,cx,cy,165*(Math.min(w,h*.68)/315)*Math.max(.2,gather));
+  g.addColorStop(0,`rgba(255,40,125,${.35*(1-ds)})`);g.addColorStop(.55,`rgba(150,20,95,${.15*(1-ds)})`);g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   ctx.font=`bold ${Math.max(9,Math.round(10*(Math.min(w,h*.68)/315)))}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const mix=gather*(1-ds);
   for(let i=0;i<pts.length;i++){
     const p=pts[i];
-    if(p.prog>drawProg)continue;
-    const x3=p.x*Math.cos(yaw)-p.z*Math.sin(yaw);
-    const dp=Math.max(0,ds*1.35-(1-p.sh)*.25);
-    const tipFade=Math.min(1,(drawProg-p.prog)*14+.2);
-    const al=Math.max(0,(1-dp*1.15)*tipFade);
+    const bx=p.sx*(1-mix)+p.tx*mix,by=p.sy*(1-mix)+p.ty*mix;
+    const rx=bx*Math.cos(swirl)-by*Math.sin(swirl),ry=bx*Math.sin(swirl)+by*Math.cos(swirl);
+    const al=Math.max(0,(1-ds*1.1)*Math.min(1,t*1.5));
     if(al<=.03)continue;
-    const edge=Math.pow(p.sh,1.4);
-    ctx.fillStyle=`rgba(${Math.min(255,Math.floor(170+edge*85))},${Math.floor(15+edge*60)},${Math.floor(55+edge*85)},${al})`;
-    ctx.fillText(WORD[p.ci],cx+x3*sc+p.vx*dp*130,cy+p.y*sc+(p.vy*dp*100+Math.sin(t*3+p.ph)*10*dp));
+    const edge=Math.pow(p.sh,1.3);
+    ctx.fillStyle=`rgba(${Math.min(255,Math.floor(175+edge*80))},${Math.floor(30+edge*75)},${Math.floor(95+edge*95)},${al})`;
+    ctx.fillText(WORD[p.ci],cx+rx*sc,cy+ry*sc);
+  }
+  if(gather>.5){
+    const rAl=Math.min(1,(gather-.5)*2)*(1-ds);
+    rings.forEach(q=>{
+      const a=q.a+el*q.spd,ox=Math.cos(a)*q.rad,oz=Math.sin(a)*q.rad;
+      const oy=oz*Math.sin(q.tilt),depth=(oz*Math.cos(q.tilt)+q.rad)/(2*q.rad);
+      ctx.fillStyle=`rgba(255,160,210,${rAl*(.25+depth*.75)})`;
+      ctx.fillText(q.ch,cx+ox*sc,cy+oy*sc);
+    });
   }
   requestAnimationFrame(frame);
 }
