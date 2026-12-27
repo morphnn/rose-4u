@@ -1,9 +1,10 @@
+html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>для тебя:</title>
+<title>для тебя алиса&lt;3</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,7 +47,7 @@ const code=[
 '    <span class="kw">for</span> p <span class="kw">in</span> screen.particles():',
 '        p.vx += <span class="num">60</span> * dt; p.x += p.vx * dt; p.fade(<span class="num">1.7</span>)',
 '<span class="kw">def</span> <span class="fn">main</span>():',
-'    screen = Screen(title=<span class="str">"для тебя:"</span>)',
+'    screen = Screen(title=<span class="str">"для тебя алиса&lt;3"</span>)',
 '    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">30</span>)'
 ];
 const cs=document.getElementById('cs'),titleEl=document.getElementById('title');
@@ -59,7 +60,7 @@ function resize(){
   cols=Math.floor(w/cw);rows=Math.floor((h*.77)/ch);
 }
 addEventListener('resize',resize);resize();
-const TITLE="для тебя:",WORD="длятебя♥*+•·",LAYERS=[[3,12],[5,18],[6,24],[7,30],[8,36],[9,42],[10,48],[11,54]];
+const TITLE="для тебя алиса<3",WORD="длятебяалиса♥*+•·",LAYERS=[[3,12],[5,18],[6,24],[7,30],[8,36],[9,42],[10,48],[11,54]];
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
 let parts=[],st=performance.now(),lastT=0;
 
