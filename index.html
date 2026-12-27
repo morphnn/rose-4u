@@ -1,208 +1,91 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Для тебя</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #050508;
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-      overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 24px 16px;
-    }
-    .header {
-      text-align: center;
-      z-index: 2;
-      margin-top: 10px;
-    }
-    .header h1 {
-      font-size: 22px;
-      font-weight: 500;
-      letter-spacing: 1px;
-      color: #ff6b9d;
-      text-shadow: 0 0 15px rgba(255, 77, 136, 0.7);
-    }
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    .code-box {
-      z-index: 2;
-      width: 100%;
-      max-width: 380px;
-      background: rgba(15, 15, 22, 0.85);
-      border: 1px solid rgba(255, 107, 157, 0.25);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 11px;
-      line-height: 1.45;
-      color: #a9b1d6;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 0 25px rgba(255, 45, 117, 0.15);
-    }
-    .kw { color: #bb9af7; }
-    .fn { color: #7aa2f7; }
-    .str { color: #9ece6a; }
-    .num { color: #ff9e64; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>для тебя:</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 42%,#19070d 0%,#070508 65%,#030305 100%);color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 14px 20px}
+h1{z-index:2;font-size:19px;font-weight:400;color:#e2dce0;letter-spacing:.4px}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.term{z-index:2;width:100%;max-width:390px;background:rgba(14,14,18,.88);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.75);backdrop-filter:blur(8px)}
+.bar{display:flex;align-items:center;padding:8px 12px;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;color:#8b8d98;font-family:monospace}
+.dots{display:flex;gap:6px;margin-right:12px}.dot{width:9px;height:9px;border-radius:50%}.r{background:#ff5f56}.y{background:#ffbd2e}.g{background:#27c93f}
+.tbody{height:140px;overflow:hidden;padding:10px 12px;font-family:monospace;font-size:10px;line-height:1.5;color:#c9d1d9}
+.ln{color:#484f58;display:inline-block;width:20px}.kw{color:#ff7b72}.fn{color:#d2a8ff}.str{color:#a5d6ff}.num{color:#79c0ff}
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>для тебя:</h1>
-  </div>
-
-  <canvas id="scene"></canvas>
-
-  <div class="code-box" id="codeBox"></div>
-
-  <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      Telegram.WebApp.ready();
-      Telegram.WebApp.expand();
-    }
-
-    const codeLines = [
-      '<span class="kw">import</span> math, time',
-      '<span class="kw">def</span> <span class="fn">bloom_rose</span>(target=<span class="str">"you"</span>):',
-      '    petals = [<span class="fn">render</span>(t) <span class="kw">for</span> t <span class="kw">in</span> range(<span class="num">1000</span>)]',
-      '    <span class="kw">return</span> <span class="str">"❤️"</span>'
-    ];
-    const codeBox = document.getElementById('codeBox');
-    let lineIdx = 0;
-    function typeCode() {
-      if (lineIdx < codeLines.length) {
-        codeBox.innerHTML += (lineIdx > 0 ? '<br>' : '') + codeLines[lineIdx];
-        lineIdx++;
-        setTimeout(typeCode, 450);
-      }
-    }
-    typeCode();
-
-    const canvas = document.getElementById('scene');
-    const ctx = canvas.getContext('2d');
-    let w, h;
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const chars = ['*', '+', '•', '✦', '♥', '·', 'o'];
-    const points = [];
-    const totalPoints = 1100;
-
-    for (let i = 0; i < totalPoints; i++) {
-      const t = i / totalPoints;
-      const angle = i * 2.39996; // золотой угол
-      const radius = Math.pow(t, 0.65) * 140;
-      const petalWave = Math.sin(angle * 5) * 18 * t;
-      const z = (1 - t) * 90 - Math.cos(angle * 3) * 15 * t;
-      points.push({
-        baseR: radius + petalWave,
-        angle: angle,
-        baseZ: z,
-        t: t,
-        char: chars[i % chars.length],
-        isStem: false,
-        driftX: (Math.random() - 0.5) * 2.2,
-        driftY: -Math.random() * 2.5 - 0.5,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    for (let i = 0; i < 160; i++) {
-      const t = i / 160;
-      points.push({
-        baseR: Math.sin(t * Math.PI) * 6,
-        angle: t * 4,
-        baseZ: -20 - t * 190,
-        t: t,
-        char: i % 5 === 0 ? '🌿' : '|',
-        isStem: true,
-        driftX: (Math.random() - 0.5) * 1.5,
-        driftY: -Math.random() * 1.8,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    let time = 0;
-    function animate() {
-      time += 0.016;
-      ctx.fillStyle = 'rgba(5, 5, 8, 0.25)';
-      ctx.fillRect(0, 0, w, h);
-
-      const cycle = time % 12; // цикл 12 сек: распускание -> вращение -> растворение
-      let bloom = 1;
-      let dissolve = 0;
-
-      if (cycle < 3) {
-        bloom = cycle / 3;
-      } else if (cycle > 8.5) {
-        dissolve = (cycle - 8.5) / 3.5;
-      }
-
-      const rotY = time * 0.7;
-      const tiltX = 0.55;
-      const centerX = w / 2;
-      const centerY = h * 0.43;
-
-      ctx.font = '12px monospace';
-      ctx.textAlign = 'center';
-
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-        const currentR = p.baseR * (p.isStem ? 1 : (0.15 + 0.85 * bloom));
-        const a = p.angle + rotY;
-
-        let x = Math.cos(a) * currentR;
-        let y = Math.sin(a) * currentR;
-        let z = p.baseZ * (p.isStem ? bloom : (0.3 + 0.7 * bloom));
-
-        // Наклон в 3D
-        const y3d = y * Math.cos(tiltX) - z * Math.sin(tiltX);
-        const z3d = y * Math.sin(tiltX) + z * Math.cos(tiltX);
-
-        // Эффект растворения в частицы
-        const dFactor = Math.max(0, dissolve - (1 - p.t) * 0.35);
-        const px = centerX + x + p.driftX * dFactor * 110;
-        const py = centerY - y3d + p.driftY * dFactor * 130;
-
-        const alpha = Math.max(0, 1 - dFactor * 1.4);
-        if (alpha <= 0.02) continue;
-
-        if (p.isStem) {
-          ctx.fillStyle = `rgba(72, 219, 132, ${alpha * 0.85})`;
-          ctx.shadowColor = '#2ecc71';
-        } else {
-          const glow = Math.floor(60 + (1 - p.t) * 140);
-          ctx.fillStyle = `rgba(255, ${glow}, 145, ${alpha})`;
-          ctx.shadowColor = '#ff2d75';
-        }
-
-        ctx.shadowBlur = 8;
-        ctx.fillText(p.char, px, py);
-      }
-
-      ctx.shadowBlur = 0;
-      requestAnimationFrame(animate);
-    }
-
-    animate();
-  </script>
+<h1>для тебя:</h1>
+<canvas id="c"></canvas>
+<div class="term">
+  <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>bloom.py — main()</span></div>
+  <div class="tbody"><div id="cs"></div></div>
+</div>
+<script>
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+const code=[
+'<span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):',
+'    k, length = LAYERS[layer]',
+'    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span>',
+'    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))',
+'    <span class="kw">return</span> rotate(phi, along(u * length, tilt), v * width)',
+'<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
+'    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)',
+'    <span class="kw">for</span> layer, (k, _) <span class="kw">in</span> enumerate(LAYERS):',
+'        ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]',
+'        screen.put(x, y, ch, pink(shade(n), u))',
+'<span class="kw">def</span> <span class="fn">dissolve</span>(screen, t):',
+'    <span class="kw">for</span> p <span class="kw">in</span> screen.particles():',
+'        p.x += p.vx * dt; p.fade(<span class="num">1.7</span>)',
+'<span class="kw">def</span> <span class="fn">main</span>():',
+'    screen = Screen(title=<span class="str">"для тебя:"</span>)',
+'    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">15</span>)'
+];
+const cs=document.getElementById('cs');
+cs.innerHTML=[...code,'',...code].map((l,i)=>`<div><span class="ln">${(i%code.length)+1}</span>${l}</div>`).join('');
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+let w,h,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',resize);resize();
+const WORD="длятебя♥*+•·",LAYERS=[{k:5,l:34},{k:6,l:52},{k:7,l:72},{k:8,l:94},{k:9,l:116},{k:10,l:138}],pts=[];
+LAYERS.forEach((L,li)=>{for(let i=0;i<L.k;i++){const bp=(2*Math.PI*i)/L.k+li*.42;for(let ui=1;ui<=12;ui++){const u=ui/12;for(let vi=0;vi<11;vi++){pts.push({li,tl:LAYERS.length,l:L.l,bp,u,v:(vi/10)*2-1,vx:(Math.random()-.35)*2.4,vy:(Math.random()-.5)*1.8,ph:Math.random()*6.28,ci:(li*7+i*3+ui+vi)%WORD.length});}}}});
+const dust=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,s:Math.random()*.4+.15,a:Math.random()*.35+.1}));
+const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
+let st=performance.now();
+function frame(now){
+  const el=(now-st)/1000,t=el%15;
+  cs.style.transform=`translateY(-${((t/15)*code.length*15)%(code.length*15)}px)`;
+  ctx.clearRect(0,0,w,h);
+  dust.forEach(d=>{ctx.beginPath();ctx.arc(((d.x+el*d.s*.03)%1)*w,((d.y+Math.sin(el+d.x*10)*.02)%1)*(h*.78),d.r,0,6.28);ctx.fillStyle=`rgba(255,90,130,${d.a})`;ctx.fill();});
+  const bl=ease((t-.5)/4.2),ds=t>10.6?Math.min(1,(t-10.6)/4):0,yaw=t*.45,sc=Math.min(w,h*.68)/315,cx=w/2,cy=h*.41;
+  const g=ctx.createRadialGradient(cx,cy,5,cx,cy,155*sc*Math.max(.2,bl));
+  g.addColorStop(0,`rgba(255,35,95,${.28*(1-ds)})`);g.addColorStop(.6,`rgba(180,15,55,${.12*(1-ds)})`);g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  const pr=[];
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i],lr=p.li/(p.tl-1),of=(.14+.86*bl)*(.35+.65*lr),r=p.u*p.l*of;
+    const z=(1-lr)*38+Math.sin(p.u*Math.PI)*(1-Math.abs(p.v)*.45)*14-Math.pow(p.u,2.2)*18*bl;
+    const ws=p.v*(p.l*.44)*Math.sin(p.u*Math.PI*.88)*(.3+.7*bl),phi=p.bp+yaw+p.u*.22*(1-bl*.5);
+    const lx=r*Math.cos(phi)-ws*Math.sin(phi),ly=r*Math.sin(phi)+ws*Math.cos(phi);
+    const y3=ly*Math.cos(.28)-z*Math.sin(.28),z3=ly*Math.sin(.28)+z*Math.cos(.28);
+    const dp=Math.max(0,ds*1.35-(1-lr)*.25);
+    const al=Math.max(0,(1-dp*1.15)*Math.min(1,t*1.4));
+    if(al<=.03)continue;
+    pr.push({px:cx+lx*sc+p.vx*dp*130,py:cy+y3*sc+(p.vy*dp*95+Math.sin(t*3+p.ph)*10*dp),z3,al,el:Math.pow(p.u,1.3)*.75+(1-Math.abs(p.v))*.25,lr,ch:WORD[p.ci]});
+  }
+  pr.sort((a,b)=>a.z3-b.z3);
+  ctx.font=`bold ${Math.max(8,Math.round(9*sc))}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<pr.length;i++){
+    const q=pr[i];
+    ctx.fillStyle=`rgba(${Math.min(255,Math.floor(155+q.el*100))},${Math.floor(18+q.el*68+(1-q.lr)*35)},${Math.floor(48+q.el*85+(1-q.lr)*35)},${q.al})`;
+    ctx.fillText(q.ch,q.px,q.py);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
