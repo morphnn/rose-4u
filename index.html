@@ -21,7 +21,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 <h1>люблю тебя, Алиса</h1>
 <canvas id="c"></canvas>
 <div class="term">
-  <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>galaxy_heart.py — orbit()</span></div>
+  <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>galaxy_heart.py — perimeter()</span></div>
   <div class="tbody"><div id="cs"></div></div>
 </div>
 <script>
@@ -31,12 +31,12 @@ const code=[
 '    spiral = ease((t - <span class="num">0.2</span>) / <span class="num">3.5</span>)',
 '    angle = star.theta + (<span class="num">1</span> - spiral) * <span class="num">6.28</span>',
 '    <span class="kw">return</span> mix(galaxy_pos(angle), heart_pos, spiral)',
-'<span class="kw">def</span> <span class="fn">render_orbit</span>(screen, t):',
-'    rings = [orbit_ring(r, tilt=<span class="num">0.42</span>) <span class="kw">for</span> r <span class="kw">in</span> (<span class="num">18</span>, <span class="num">22</span>)]',
-'    screen.glow(color=<span class="str">"#ff3c8c"</span>, intensity=<span class="num">0.8</span>)',
+'<span class="kw">def</span> <span class="fn">trace_perimeter</span>(screen, t):',
+'    u = (phase + t * <span class="num">1.15</span>) % (<span class="num">2</span> * math.pi)',
+'    screen.put(heart_edge(u), ch, glow=<span class="num">1.0</span>)',
 '<span class="kw">def</span> <span class="fn">main</span>():',
 '    screen = Screen(title=<span class="str">"люблю тебя, Алиса"</span>)',
-'    <span class="kw">while</span> screen.open: render_orbit(screen, screen.time)'
+'    <span class="kw">while</span> screen.open: trace_perimeter(screen, screen.time)'
 ];
 const cs=document.getElementById('cs');
 cs.innerHTML=[...code,'',...code].map((l,i)=>`<div><span class="ln">${(i%code.length)+1}</span>${l}</div>`).join('');
@@ -45,22 +45,17 @@ let w,h,dpr;
 function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
 addEventListener('resize',resize);resize();
 const WORD="алиса♥люблютебя✦*+",pts=[];
+const hX=u=>16*Math.pow(Math.sin(u),3);
+const hY=u=>-(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u)+2.5);
 for(let s=1;s<=11;s++){
   const sh=s/11,steps=Math.floor(18+sh*58);
   for(let i=0;i<steps;i++){
     const u=(i/steps)*Math.PI*2;
-    const hx=16*Math.pow(Math.sin(u),3);
-    const hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
     const sa=Math.random()*6.28,sr=18+Math.random()*28;
-    pts.push({tx:hx*sh,ty:-(hy+2.5)*sh,tz:(1-sh*sh)*4,sx:Math.cos(sa)*sr,sy:Math.sin(sa)*sr,sh,sa,ci:(s*3+i)%WORD.length});
+    pts.push({tx:hX(u)*sh,ty:hY(u)*sh,sx:Math.cos(sa)*sr,sy:Math.sin(sa)*sr,sh,ci:(s*3+i)%WORD.length});
   }
 }
-const rings=[];
-for(let r=0;r<2;r++){
-  for(let i=0;i<75;i++){
-    rings.push({a:(i/75)*6.28,rad:19.5+r*2.8,tilt:r===0?.45:-.45,spd:r===0?.9:-.7,ch:WORD[i%WORD.length]});
-  }
-}
+const edgePts=Array.from({length:72},(_,i)=>({u:(i/72)*Math.PI*2,ch:WORD[i%WORD.length],off:1.05+(i%2)*.05}));
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
 let st=performance.now();
 function frame(now){
@@ -68,7 +63,7 @@ function frame(now){
   cs.style.transform=`translateY(-${((t/16)*code.length*15)%(code.length*15)}px)`;
   ctx.clearRect(0,0,w,h);
   const gather=ease(t/3.6),ds=t>12?Math.min(1,(t-12)/3.8):0,swirl=(1-gather)*5.5+ds*4.5;
-  const beat=1+(gather>.9?Math.pow(Math.sin(t*3.6),4)*.09:0),sc=(Math.min(w,h*.6)/38)*beat,cx=w/2,cy=h*.41;
+  const sc=Math.min(w,h*.6)/38,cx=w/2,cy=h*.41;
   const g=ctx.createRadialGradient(cx,cy,5,cx,cy,165*(Math.min(w,h*.68)/315)*Math.max(.2,gather));
   g.addColorStop(0,`rgba(255,40,125,${.35*(1-ds)})`);g.addColorStop(.55,`rgba(150,20,95,${.15*(1-ds)})`);g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -84,14 +79,15 @@ function frame(now){
     ctx.fillStyle=`rgba(${Math.min(255,Math.floor(175+edge*80))},${Math.floor(30+edge*75)},${Math.floor(95+edge*95)},${al})`;
     ctx.fillText(WORD[p.ci],cx+rx*sc,cy+ry*sc);
   }
-  if(gather>.5){
-    const rAl=Math.min(1,(gather-.5)*2)*(1-ds);
-    rings.forEach(q=>{
-      const a=q.a+el*q.spd,ox=Math.cos(a)*q.rad,oz=Math.sin(a)*q.rad;
-      const oy=oz*Math.sin(q.tilt),depth=(oz*Math.cos(q.tilt)+q.rad)/(2*q.rad);
-      ctx.fillStyle=`rgba(255,160,210,${rAl*(.25+depth*.75)})`;
-      ctx.fillText(q.ch,cx+ox*sc,cy+oy*sc);
-    });
+  if(gather>.55){
+    const eAl=Math.min(1,(gather-.55)*2.2)*(1-ds);
+    for(let i=0;i<edgePts.length;i++){
+      const ep=edgePts[i],u=ep.u+el*1.15;
+      const ex=hX(u)*ep.off,ey=hY(u)*ep.off;
+      const trail=(Math.sin(ep.u*3-el*3)+1)*.5;
+      ctx.fillStyle=`rgba(255,${Math.floor(150+trail*90)},${Math.floor(200+trail*55)},${eAl*(.35+trail*.65)})`;
+      ctx.fillText(ep.ch,cx+ex*sc,cy+ey*sc);
+    }
   }
   requestAnimationFrame(frame);
 }
