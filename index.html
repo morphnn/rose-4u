@@ -39,7 +39,7 @@ const code=[
 '    rim = (<span class="num">1</span> - abs(normal.y)) ** <span class="num">2</span> * <span class="num">0.35</span>',
 '    <span class="kw">return</span> <span class="num">0.10</span> + <span class="num">0.78</span> * diffuse + rim',
 '<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
-'    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">4.3</span>)',
+'    bloom = ease((t - <span class="num">0.7</span>) / <span class="num">5.0</span>)',
 '    ch = WORD[(x + y * <span class="num">3</span>) % len(WORD)]',
 '    screen.put(x, y, ch, pink(shade(n), u))',
 '<span class="kw">def</span> <span class="fn">dissolve</span>(screen, t):',
@@ -47,7 +47,7 @@ const code=[
 '        p.vx += <span class="num">60</span> * dt; p.x += p.vx * dt; p.fade(<span class="num">1.7</span>)',
 '<span class="kw">def</span> <span class="fn">main</span>():',
 '    screen = Screen(title=<span class="str">"для тебя:"</span>)',
-'    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">15</span>)'
+'    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">30</span>)'
 ];
 const cs=document.getElementById('cs'),titleEl=document.getElementById('title');
 cs.innerHTML=[...code,'',...code].map((l,i)=>`<div><span class="ln">${(i%code.length)+1}</span>${l}</div>`).join('');
@@ -64,20 +64,20 @@ const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
 let parts=[],st=performance.now(),lastT=0;
 
 function frame(now){
-  const el=(now-st)/1000,t=el%15,dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  const el=(now-st)/1000,t=el%30,dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   titleEl.textContent=TITLE.slice(0,Math.min(TITLE.length,Math.floor(t*14)+1));
   cs.style.transform=`translateY(-${((t/15)*code.length*15)%(code.length*15)}px)`;
   ctx.clearRect(0,0,w,h);
 
   const cx=Math.floor(cols/2),cy=Math.floor(rows*.53),sc=Math.min(cols*cw,rows*ch)/112;
   const g0=ctx.createRadialGradient(cx*cw,cy*ch,6,cx*cw,cy*ch,180);
-  const ga=t<10.6?Math.min(.3,t*.25):Math.max(0,.3*(1-(t-10.6)/3.2));
+  const ga=t<25.5?Math.min(.3,t*.25):Math.max(0,.3*(1-(t-25.5)/3.5));
   g0.addColorStop(0,`rgba(255,35,90,${ga})`);g0.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g0;ctx.fillRect(0,0,w,h);
   ctx.font='bold 4.6px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
 
-  if(t<10.6){
-    const bloom=ease((t-.5)/4.4),yaw=t*.45;
+  if(t<25.5){
+    const bloom=ease((t-.5)/5.0),yaw=t*.75;
     const zbuf=new Float32Array(cols*rows).fill(-1e9);
     const grid=new Array(cols*rows);
     for(let l=0;l<LAYERS.length;l++){
@@ -125,13 +125,13 @@ function frame(now){
         }
         ctx.fillStyle=`rgba(${r},${g},${b},${al})`;
         ctx.fillText(char,x*cw+cw/2,y*ch+ch/2);
-        if(t>10.25)parts.push({x:x*cw+cw/2,y:y*ch+ch/2,vx:Math.random()*30+8,ph:Math.random()*6.28,r,g,b,a:1,ch:char});
+        if(t>25.1)parts.push({x:x*cw+cw/2,y:y*ch+ch/2,vx:Math.random()*30+8,ph:Math.random()*6.28,r,g,b,a:1,ch:char});
       }
     }
   }else{
     for(let i=0;i<parts.length;i++){
       const p=parts[i];
-      p.vx+=65*dt;p.x+=p.vx*dt;p.y+=Math.sin(t*3+p.ph)*18*dt;p.a-=dt*.58;
+      p.vx+=65*dt;p.x+=p.vx*dt;p.y+=Math.sin(t*3+p.ph)*18*dt;p.a-=dt*.55;
       if(p.a>0){ctx.fillStyle=`rgba(${p.r},${p.g},${p.b},${p.a})`;ctx.fillText(p.ch,p.x,p.y);}
     }
   }
