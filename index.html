@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для тебя</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #050508;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px;
+    }
+    .header {
+      text-align: center;
+      z-index: 2;
+      margin-top: 10px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #ff6b9d;
+      text-shadow: 0 0 15px rgba(255, 77, 136, 0.7);
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .code-box {
+      z-index: 2;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(15, 15, 22, 0.85);
+      border: 1px solid rgba(255, 107, 157, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #a9b1d6;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 25px rgba(255, 45, 117, 0.15);
+    }
+    .kw { color: #bb9af7; }
+    .fn { color: #7aa2f7; }
+    .str { color: #9ece6a; }
+    .num { color: #ff9e64; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>для тебя:</h1>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <div class="code-box" id="codeBox"></div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+
+    const codeLines = [
+      '<span class="kw">import</span> math, time',
+      '<span class="kw">def</span> <span class="fn">bloom_rose</span>(target=<span class="str">"you"</span>):',
+      '    petals = [<span class="fn">render</span>(t) <span class="kw">for</span> t <span class="kw">in</span> range(<span class="num">1000</span>)]',
+      '    <span class="kw">return</span> <span class="str">"❤️"</span>'
+    ];
+    const codeBox = document.getElementById('codeBox');
+    let lineIdx = 0;
+    function typeCode() {
+      if (lineIdx < codeLines.length) {
+        codeBox.innerHTML += (lineIdx > 0 ? '<br>' : '') + codeLines[lineIdx];
+        lineIdx++;
+        setTimeout(typeCode, 450);
+      }
+    }
+    typeCode();
+
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const chars = ['*', '+', '•', '✦', '♥', '·', 'o'];
+    const points = [];
+    const totalPoints = 1100;
+
+    for (let i = 0; i < totalPoints; i++) {
+      const t = i / totalPoints;
+      const angle = i * 2.39996; // золотой угол
+      const radius = Math.pow(t, 0.65) * 140;
+      const petalWave = Math.sin(angle * 5) * 18 * t;
+      const z = (1 - t) * 90 - Math.cos(angle * 3) * 15 * t;
+      points.push({
+        baseR: radius + petalWave,
+        angle: angle,
+        baseZ: z,
+        t: t,
+        char: chars[i % chars.length],
+        isStem: false,
+        driftX: (Math.random() - 0.5) * 2.2,
+        driftY: -Math.random() * 2.5 - 0.5,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    for (let i = 0; i < 160; i++) {
+      const t = i / 160;
+      points.push({
+        baseR: Math.sin(t * Math.PI) * 6,
+        angle: t * 4,
+        baseZ: -20 - t * 190,
+        t: t,
+        char: i % 5 === 0 ? '🌿' : '|',
+        isStem: true,
+        driftX: (Math.random() - 0.5) * 1.5,
+        driftY: -Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    let time = 0;
+    function animate() {
+      time += 0.016;
+      ctx.fillStyle = 'rgba(5, 5, 8, 0.25)';
+      ctx.fillRect(0, 0, w, h);
+
+      const cycle = time % 12; // цикл 12 сек: распускание -> вращение -> растворение
+      let bloom = 1;
+      let dissolve = 0;
+
+      if (cycle < 3) {
+        bloom = cycle / 3;
+      } else if (cycle > 8.5) {
+        dissolve = (cycle - 8.5) / 3.5;
+      }
+
+      const rotY = time * 0.7;
+      const tiltX = 0.55;
+      const centerX = w / 2;
+      const centerY = h * 0.43;
+
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'center';
+
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const currentR = p.baseR * (p.isStem ? 1 : (0.15 + 0.85 * bloom));
+        const a = p.angle + rotY;
+
+        let x = Math.cos(a) * currentR;
+        let y = Math.sin(a) * currentR;
+        let z = p.baseZ * (p.isStem ? bloom : (0.3 + 0.7 * bloom));
+
+        // Наклон в 3D
+        const y3d = y * Math.cos(tiltX) - z * Math.sin(tiltX);
+        const z3d = y * Math.sin(tiltX) + z * Math.cos(tiltX);
+
+        // Эффект растворения в частицы
+        const dFactor = Math.max(0, dissolve - (1 - p.t) * 0.35);
+        const px = centerX + x + p.driftX * dFactor * 110;
+        const py = centerY - y3d + p.driftY * dFactor * 130;
+
+        const alpha = Math.max(0, 1 - dFactor * 1.4);
+        if (alpha <= 0.02) continue;
+
+        if (p.isStem) {
+          ctx.fillStyle = `rgba(72, 219, 132, ${alpha * 0.85})`;
+          ctx.shadowColor = '#2ecc71';
+        } else {
+          const glow = Math.floor(60 + (1 - p.t) * 140);
+          ctx.fillStyle = `rgba(255, ${glow}, 145, ${alpha})`;
+          ctx.shadowColor = '#ff2d75';
+        }
+
+        ctx.shadowBlur = 8;
+        ctx.fillText(p.char, px, py);
+      }
+
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
