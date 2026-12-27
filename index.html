@@ -27,10 +27,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
 const code=[
-'<span class="kw">def</span> <span class="fn">heart_3d</span>(t, shell, beat):',
-'    x = <span class="num">16</span> * math.sin(t) ** <span class="num">3</span>',
-'    y = <span class="num">13</span>*cos(t) - <span class="num">5</span>*cos(<span class="num">2</span>*t) - <span class="num">2</span>*cos(<span class="num">3</span>*t)',
-'    <span class="kw">return</span> scale((x, y), shell * (<span class="num">1</span> + <span class="num">0.08</span> * beat))',
+'<span class="kw">def</span> <span class="fn">draw_sides</span>(u, progress):',
+'    left = heart_curve(u) <span class="kw">if</span> u <= progress',
+'    right = heart_curve(-u) <span class="kw">if</span> u <= progress',
+'    <span class="kw">return</span> merge(left, right)',
 '<span class="kw">def</span> <span class="fn">render</span>(screen, t):',
 '    beat = math.sin(t * <span class="num">4.5</span>) ** <span class="num">2</span>',
 '    ch = WORD[(i + shell) % len(WORD)]',
@@ -50,13 +50,15 @@ function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight
 addEventListener('resize',resize);resize();
 const WORD="люблютебя♥*+•·",pts=[];
 for(let s=1;s<=12;s++){
-  const sh=s/12,steps=Math.floor(20+sh*65);
-  for(let i=0;i<steps;i++){
-    const u=(i/steps)*Math.PI*2;
-    const hx=16*Math.pow(Math.sin(u),3);
-    const hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
-    const z=(1-sh*sh)*4.5;
-    pts.push({x:hx*sh,y:-(hy+2.5)*sh,z,sh,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.6)*2.2,ph:Math.random()*6.28,ci:(s*3+i)%WORD.length});
+  const sh=s/12,halfSteps=Math.floor(12+sh*34);
+  for(let side of [-1,1]){
+    for(let i=0;i<=halfSteps;i++){
+      const prog=i/halfSteps,u=side*prog*Math.PI;
+      const hx=16*Math.pow(Math.sin(u),3);
+      const hy=13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u);
+      const z=(1-sh*sh)*4.5;
+      pts.push({x:hx*sh,y:-(hy+2.5)*sh,z,sh,prog,vx:(Math.random()-.5)*2.6,vy:(Math.random()-.6)*2.2,ph:Math.random()*6.28,ci:(s*3+i+(side>0?5:0))%WORD.length});
+    }
   }
 }
 const dust=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,s:Math.random()*.4+.15,a:Math.random()*.35+.1}));
@@ -67,16 +69,18 @@ function frame(now){
   cs.style.transform=`translateY(-${((t/15)*code.length*15)%(code.length*15)}px)`;
   ctx.clearRect(0,0,w,h);
   dust.forEach(d=>{ctx.beginPath();ctx.arc(((d.x+el*d.s*.03)%1)*w,((d.y+Math.sin(el+d.x*10)*.02)%1)*(h*.78),d.r,0,6.28);ctx.fillStyle=`rgba(255,90,130,${d.a})`;ctx.fill();});
-  const bl=ease((t-.3)/2.8),ds=t>10.6?Math.min(1,(t-10.6)/4):0,beat=1+Math.pow(Math.sin(t*3.8),4)*.11*bl,yaw=Math.sin(t*1.1)*.25,sc=(Math.min(w,h*.62)/38)*bl*beat,cx=w/2,cy=h*.41;
-  const g=ctx.createRadialGradient(cx,cy,5,cx,cy,150*(Math.min(w,h*.68)/315)*Math.max(.2,bl));
+  const drawProg=ease((t-.2)/3.2),ds=t>10.6?Math.min(1,(t-10.6)/4):0,beat=1+(drawProg>.95?Math.pow(Math.sin(t*3.8),4)*.11:0),yaw=Math.sin(t*1.1)*.22*drawProg,sc=(Math.min(w,h*.62)/38)*beat,cx=w/2,cy=h*.41;
+  const g=ctx.createRadialGradient(cx,cy,5,cx,cy,150*(Math.min(w,h*.68)/315)*Math.max(.15,drawProg));
   g.addColorStop(0,`rgba(255,30,85,${.34*(1-ds)})`);g.addColorStop(.6,`rgba(180,15,55,${.14*(1-ds)})`);g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   ctx.font=`bold ${Math.max(9,Math.round(10*(Math.min(w,h*.68)/315)))}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
   for(let i=0;i<pts.length;i++){
     const p=pts[i];
+    if(p.prog>drawProg)continue;
     const x3=p.x*Math.cos(yaw)-p.z*Math.sin(yaw);
     const dp=Math.max(0,ds*1.35-(1-p.sh)*.25);
-    const al=Math.max(0,(1-dp*1.15)*Math.min(1,t*1.5));
+    const tipFade=Math.min(1,(drawProg-p.prog)*14+.2);
+    const al=Math.max(0,(1-dp*1.15)*tipFade);
     if(al<=.03)continue;
     const edge=Math.pow(p.sh,1.4);
     ctx.fillStyle=`rgba(${Math.min(255,Math.floor(170+edge*85))},${Math.floor(15+edge*60)},${Math.floor(55+edge*85)},${al})`;
