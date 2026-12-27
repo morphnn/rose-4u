@@ -1,4 +1,3 @@
-html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,8 +7,8 @@ html
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at 50% 41%,#240712 0%,#090408 58%,#040205 100%);color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 14px 18px}
-h1{z-index:2;font-size:19px;font-weight:400;color:#e5dfe3;letter-spacing:.3px;min-height:24px}
+body{background:radial-gradient(circle at 50% 41%,#240712 0%,#090408 58%,#040205 100%);color:#fff;font-family:sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:32px 14px 18px}
+h1{z-index:2;font-size:19px;font-weight:400;color:#e5dfe3;letter-spacing:.3px}
 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 .term{z-index:2;width:100%;max-width:390px;background:rgba(13,13,17,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.85)}
 .bar{display:flex;align-items:center;padding:8px 12px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.06);font-size:11px;color:#8b8d98;font-family:monospace}
@@ -19,7 +18,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 </style>
 </head>
 <body>
-<h1 id="title"></h1>
+<h1>для тебя алиса&lt;3</h1>
 <canvas id="c"></canvas>
 <div class="term">
   <div class="bar"><div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div><span>bloom.py — main()</span></div>
@@ -50,7 +49,7 @@ const code=[
 '    screen = Screen(title=<span class="str">"для тебя алиса&lt;3"</span>)',
 '    <span class="kw">while</span> screen.open: render(screen, screen.time % <span class="num">30</span>)'
 ];
-const cs=document.getElementById('cs'),titleEl=document.getElementById('title');
+const cs=document.getElementById('cs');
 cs.innerHTML=[...code,'',...code].map((l,i)=>`<div><span class="ln">${(i%code.length)+1}</span>${l}</div>`).join('');
 const c=document.getElementById('c'),ctx=c.getContext('2d');
 let w,h,dpr,cols,rows,cw=3.1,ch=4.2;
@@ -60,13 +59,12 @@ function resize(){
   cols=Math.floor(w/cw);rows=Math.floor((h*.77)/ch);
 }
 addEventListener('resize',resize);resize();
-const TITLE="для тебя алиса<3",WORD="длятебяалиса♥*+•·",LAYERS=[[3,12],[5,18],[6,24],[7,30],[8,36],[9,42],[10,48],[11,54]];
+const WORD="длятебяалиса♥*+•·",LAYERS=[[3,12],[5,18],[6,24],[7,30],[8,36],[9,42],[10,48],[11,54]];
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return 1-Math.pow(1-t,3);};
 let parts=[],st=performance.now(),lastT=0;
 
 function frame(now){
   const el=(now-st)/1000,t=el%30,dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  titleEl.textContent=TITLE.slice(0,Math.min(TITLE.length,Math.floor(t*14)+1));
   cs.style.transform=`translateY(-${((t/15)*code.length*15)%(code.length*15)}px)`;
   ctx.clearRect(0,0,w,h);
 
